@@ -1,0 +1,104 @@
+// ============================================================
+// CONTENT RENDERERS — turn GAME_CONTENT into HTML strings for
+// the retro windows. Keeps RoomScene.js free of markup.
+// ============================================================
+
+const Renderers = {
+
+  desktop() {
+    const icons = [
+      { label: 'About Me', action: 'about' },
+      { label: 'Projects', action: 'projects' },
+      { label: 'Experience', action: 'experience' },
+      { label: 'Skills', action: 'skills' },
+      { label: 'Contact', action: 'contact' },
+      { label: 'Achievements', action: 'achievements' }
+    ];
+    return `
+      <div class="desktop-grid">
+        ${icons.map(i => `
+          <div class="desktop-icon" data-action="${i.action}">
+            <div class="desktop-icon-glyph"></div>
+            <span>${i.label}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  },
+
+  projects() {
+    const p = GAME_CONTENT.project;
+    return `
+      <h3 class="retro-h">QUEST: ${p.title}</h3>
+      <p class="retro-meta">Difficulty: ${'★'.repeat(4)}${'☆'.repeat(1)} (${p.difficulty}) — Status: ${p.status}</p>
+      <p>${p.description}</p>
+      <p class="retro-meta"><strong>Skills used:</strong> ${p.skills.join(', ')}</p>
+      <p class="retro-meta" style="opacity:0.7">${p.context}</p>
+    `;
+  },
+
+  experience() {
+    const chapters = GAME_CONTENT.experience;
+    return chapters.map(ch => `
+      <div class="chapter-block">
+        <h3 class="retro-h">CHAPTER: ${ch.chapter}</h3>
+        <p class="retro-meta">${ch.role}</p>
+        <p>${ch.description}</p>
+      </div>
+    `).join('<hr class="retro-hr">');
+  },
+
+  skills() {
+    const skills = GAME_CONTENT.skills;
+    return `
+      <div class="skills-grid">
+        ${skills.map(s => `
+          <div class="skill-card">
+            <span class="skill-icon">${s.icon}</span>
+            <div>
+              <div class="skill-name">${s.name}</div>
+              <div class="skill-blurb">${s.blurb}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  },
+
+  about() {
+    const a = GAME_CONTENT.about;
+    return `
+      <p>${a.text}</p>
+      <p class="retro-meta" style="font-style:italic">${a.quirk}</p>
+    `;
+  },
+
+  contact() {
+    const c = GAME_CONTENT.contact;
+    return `
+      <p>Find me here:</p>
+      <div class="contact-links">
+        <a href="${c.github}" target="_blank" class="retro-btn">GitHub</a>
+        <a href="${c.linkedin}" target="_blank" class="retro-btn">LinkedIn</a>
+      </div>
+    `;
+  },
+
+  achievements(scene) {
+    const list = AchievementSystem.getAll(scene);
+    return `
+      <div class="achievements-list">
+        ${list.map(a => `
+          <div class="achievement-row ${a.unlocked ? '' : 'locked'}">
+            <div class="achievement-row-icon">${a.unlocked ? '🏆' : '🔒'}</div>
+            <div>
+              <div class="achievement-row-title">${a.title}</div>
+              <div class="achievement-row-desc">${a.desc}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+};
